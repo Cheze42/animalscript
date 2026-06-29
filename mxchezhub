@@ -1,0 +1,590 @@
+--[[
+    Animal Hospital - Enhanced Script for Delta Executor
+    Design: Dark Orange Theme
+    Hub Name: MxCHEZ Hub
+    Features based on existing script analysis
+]]
+
+-- Check if game is loaded
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Services
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+
+-- ===== Color Configuration (Dark Orange Theme) =====
+local Colors = {
+    Background = Color3.fromRGB(20, 15, 10),
+    Frame = Color3.fromRGB(35, 25, 15),
+    Accent = Color3.fromRGB(200, 100, 30),
+    AccentDark = Color3.fromRGB(150, 70, 20),
+    AccentLight = Color3.fromRGB(230, 150, 70),
+    Text = Color3.fromRGB(255, 220, 180),
+    TextDark = Color3.fromRGB(150, 130, 110),
+    Button = Color3.fromRGB(180, 85, 25),
+    ButtonHover = Color3.fromRGB(210, 110, 40),
+    Success = Color3.fromRGB(70, 200, 70),
+    Warning = Color3.fromRGB(200, 150, 50),
+    Error = Color3.fromRGB(200, 50, 50),
+    Gold = Color3.fromRGB(255, 180, 50),
+}
+
+-- ===== Create Main GUI =====
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AnimalHospitalGUI"
+screenGui.Parent = playerGui
+screenGui.ResetOnSpawn = false
+
+-- ===== Corner Function =====
+local function applyCorners(instance, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius or 8)
+    corner.Parent = instance
+    return corner
+end
+
+-- ===== Shadow Function =====
+local function applyShadow(instance, size, transparency)
+    local shadow = Instance.new("UIStroke")
+    shadow.Color = Color3.fromRGB(0, 0, 0)
+    shadow.Thickness = size or 2
+    shadow.Transparency = transparency or 0.7
+    shadow.Parent = instance
+    return shadow
+end
+
+-- ===== Main Window =====
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Parent = screenGui
+mainFrame.Size = UDim2.new(0, 420, 0, 520)
+mainFrame.Position = UDim2.new(0.5, -210, 0.5, -260)
+mainFrame.BackgroundColor3 = Colors.Background
+mainFrame.BackgroundTransparency = 0.05
+mainFrame.BorderSizePixel = 0
+applyCorners(mainFrame, 12)
+applyShadow(mainFrame, 3, 0.6)
+
+-- Background blur
+local bgBlur = Instance.new("Frame")
+bgBlur.Name = "BackgroundBlur"
+bgBlur.Parent = mainFrame
+bgBlur.Size = UDim2.new(1, 0, 1, 0)
+bgBlur.BackgroundColor3 = Colors.Background
+bgBlur.BackgroundTransparency = 0.3
+applyCorners(bgBlur, 12)
+
+-- Inner frame
+local innerFrame = Instance.new("Frame")
+innerFrame.Name = "InnerFrame"
+innerFrame.Parent = mainFrame
+innerFrame.Size = UDim2.new(1, -20, 1, -20)
+innerFrame.Position = UDim2.new(0, 10, 0, 10)
+innerFrame.BackgroundColor3 = Colors.Frame
+innerFrame.BackgroundTransparency = 0.2
+applyCorners(innerFrame, 10)
+
+-- ===== HUB NAME IN CORNER (MxCHEZ Hub) =====
+local hubNameFrame = Instance.new("Frame")
+hubNameFrame.Name = "HubNameFrame"
+hubNameFrame.Parent = mainFrame
+hubNameFrame.Size = UDim2.new(0, 140, 0, 28)
+hubNameFrame.Position = UDim2.new(0, 10, 1, -38)
+hubNameFrame.BackgroundColor3 = Colors.Accent
+hubNameFrame.BackgroundTransparency = 0.15
+applyCorners(hubNameFrame, 14)
+applyShadow(hubNameFrame, 2, 0.6)
+
+local hubNameLabel = Instance.new("TextLabel")
+hubNameLabel.Name = "HubNameLabel"
+hubNameLabel.Parent = hubNameFrame
+hubNameLabel.Size = UDim2.new(1, 0, 1, 0)
+hubNameLabel.BackgroundTransparency = 1
+hubNameLabel.Text = "MxCHEZ Hub"
+hubNameLabel.TextColor3 = Colors.Gold
+hubNameLabel.TextSize = 14
+hubNameLabel.Font = Enum.Font.GothamBold
+hubNameLabel.TextXAlignment = Enum.TextXAlignment.Center
+hubNameLabel.TextYAlignment = Enum.TextYAlignment.Center
+
+-- Left decorative line
+local leftLine = Instance.new("Frame")
+leftLine.Name = "LeftLine"
+leftLine.Parent = hubNameFrame
+leftLine.Size = UDim2.new(0, 15, 0, 2)
+leftLine.Position = UDim2.new(0, -17, 0.5, -1)
+leftLine.BackgroundColor3 = Colors.AccentLight
+applyCorners(leftLine, 1)
+
+-- Right decorative line
+local rightLine = Instance.new("Frame")
+rightLine.Name = "RightLine"
+rightLine.Parent = hubNameFrame
+rightLine.Size = UDim2.new(0, 15, 0, 2)
+rightLine.Position = UDim2.new(1, 2, 0.5, -1)
+rightLine.BackgroundColor3 = Colors.AccentLight
+applyCorners(rightLine, 1)
+
+-- ===== Title =====
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Parent = innerFrame
+titleLabel.Size = UDim2.new(1, 0, 0, 50)
+titleLabel.Position = UDim2.new(0, 0, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Animal Hospital"
+titleLabel.TextColor3 = Colors.AccentLight
+titleLabel.TextSize = 26
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Title line
+local titleLine = Instance.new("Frame")
+titleLine.Name = "TitleLine"
+titleLine.Parent = innerFrame
+titleLine.Size = UDim2.new(0.8, 0, 0, 3)
+titleLine.Position = UDim2.new(0.1, 0, 0, 50)
+titleLine.BackgroundColor3 = Colors.Accent
+applyCorners(titleLine, 2)
+
+-- ===== Tab Container =====
+local tabContainer = Instance.new("Frame")
+tabContainer.Name = "TabContainer"
+tabContainer.Parent = innerFrame
+tabContainer.Size = UDim2.new(1, -20, 0, 35)
+tabContainer.Position = UDim2.new(0, 10, 0, 58)
+tabContainer.BackgroundTransparency = 1
+
+local tabs = {}
+local tabContents = {}
+
+-- ===== Create Tab Function =====
+local function createTab(name)
+    local button = Instance.new("TextButton")
+    button.Name = name .. "Tab"
+    button.Parent = tabContainer
+    button.Size = UDim2.new(0, 90, 1, 0)
+    button.Position = UDim2.new(#tabs * 0.22, 5 + #tabs * 5, 0, 0)
+    button.BackgroundColor3 = Colors.Background
+    button.BackgroundTransparency = 0.5
+    button.Text = name
+    button.TextColor3 = Colors.TextDark
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamMedium
+    button.BorderSizePixel = 0
+    applyCorners(button, 6)
+    
+    table.insert(tabs, button)
+    return button
+end
+
+-- ===== Create Tab Content =====
+local function createTabContent(tabName)
+    local content = Instance.new("ScrollingFrame")
+    content.Name = tabName .. "Content"
+    content.Parent = innerFrame
+    content.Size = UDim2.new(1, -20, 1, -150)
+    content.Position = UDim2.new(0, 10, 0, 100)
+    content.BackgroundTransparency = 1
+    content.BorderSizePixel = 0
+    content.ScrollBarThickness = 4
+    content.ScrollBarImageColor3 = Colors.Accent
+    content.CanvasSize = UDim2.new(0, 0, 0, 0)
+    content.Visible = false
+    
+    local layout = Instance.new("UIListLayout")
+    layout.Parent = content
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, 8)
+    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    
+    return content
+end
+
+-- ===== Create Content Button =====
+local function createContentButton(parent, text, callback, color)
+    local button = Instance.new("TextButton")
+    button.Parent = parent
+    button.Size = UDim2.new(0.9, 0, 0, 40)
+    button.BackgroundColor3 = color or Colors.Button
+    button.Text = text
+    button.TextColor3 = Colors.Text
+    button.TextSize = 16
+    button.Font = Enum.Font.GothamMedium
+    button.BorderSizePixel = 0
+    applyCorners(button, 8)
+    
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Colors.ButtonHover}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = color or Colors.Button}):Play()
+    end)
+    
+    if callback then
+        button.MouseButton1Click:Connect(callback)
+    end
+    
+    return button
+end
+
+-- ===== Create Toggle =====
+local function createToggle(parent, labelText, defaultState, callback)
+    local container = Instance.new("Frame")
+    container.Parent = parent
+    container.Size = UDim2.new(0.9, 0, 0, 35)
+    container.BackgroundTransparency = 1
+    
+    local label = Instance.new("TextLabel")
+    label.Parent = container
+    label.Size = UDim2.new(0.7, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = labelText
+    label.TextColor3 = Colors.Text
+    label.TextSize = 15
+    label.Font = Enum.Font.GothamMedium
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local toggleBtn = Instance.new("TextButton")
+    toggleBtn.Parent = container
+    toggleBtn.Size = UDim2.new(0, 50, 0, 28)
+    toggleBtn.Position = UDim2.new(0.75, 0, 0.5, -14)
+    toggleBtn.BackgroundColor3 = defaultState and Colors.Success or Colors.Error
+    toggleBtn.Text = defaultState and "ON" or "OFF"
+    toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggleBtn.TextSize = 12
+    toggleBtn.Font = Enum.Font.GothamBold
+    toggleBtn.BorderSizePixel = 0
+    applyCorners(toggleBtn, 14)
+    
+    local state = defaultState or false
+    
+    toggleBtn.MouseButton1Click:Connect(function()
+        state = not state
+        toggleBtn.BackgroundColor3 = state and Colors.Success or Colors.Error
+        toggleBtn.Text = state and "ON" or "OFF"
+        if callback then callback(state) end
+    end)
+    
+    return toggleBtn, function() return state end
+end
+
+-- ===== Create Slider =====
+local function createSlider(parent, labelText, min, max, default, callback)
+    local container = Instance.new("Frame")
+    container.Parent = parent
+    container.Size = UDim2.new(0.9, 0, 0, 50)
+    container.BackgroundTransparency = 1
+    
+    local label = Instance.new("TextLabel")
+    label.Parent = container
+    label.Size = UDim2.new(0.6, 0, 0, 20)
+    label.Position = UDim2.new(0, 0, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = labelText .. ": " .. tostring(default)
+    label.TextColor3 = Colors.Text
+    label.TextSize = 14
+    label.Font = Enum.Font.GothamMedium
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local sliderFrame = Instance.new("Frame")
+    sliderFrame.Parent = container
+    sliderFrame.Size = UDim2.new(1, 0, 0, 6)
+    sliderFrame.Position = UDim2.new(0, 0, 0, 30)
+    sliderFrame.BackgroundColor3 = Colors.Background
+    applyCorners(sliderFrame, 3)
+    
+    local sliderFill = Instance.new("Frame")
+    sliderFill.Parent = sliderFrame
+    sliderFill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    sliderFill.BackgroundColor3 = Colors.Accent
+    applyCorners(sliderFill, 3)
+    
+    local sliderBtn = Instance.new("TextButton")
+    sliderBtn.Parent = sliderFrame
+    sliderBtn.Size = UDim2.new(0, 16, 0, 16)
+    sliderBtn.Position = UDim2.new((default - min) / (max - min), -8, 0.5, -8)
+    sliderBtn.BackgroundColor3 = Colors.AccentLight
+    sliderBtn.Text = ""
+    sliderBtn.BorderSizePixel = 0
+    applyCorners(sliderBtn, 8)
+    applyShadow(sliderBtn, 2, 0.5)
+    
+    local value = default
+    local dragging = false
+    
+    local function updateSlider(input)
+        local relativeX = math.clamp((input.Position.X - sliderFrame.AbsolutePosition.X) / sliderFrame.AbsoluteSize.X, 0, 1)
+        value = min + (max - min) * relativeX
+        value = math.round(value)
+        sliderFill.Size = UDim2.new(relativeX, 0, 1, 0)
+        sliderBtn.Position = UDim2.new(relativeX, -8, 0.5, -8)
+        label.Text = labelText .. ": " .. tostring(value)
+        if callback then callback(value) end
+    end
+    
+    sliderBtn.MouseButton1Down:Connect(function()
+        dragging = true
+        local connection
+        connection = RunService.RenderStepped:Connect(function()
+            if not dragging then connection:Disconnect() return end
+            local mouse = player:GetMouse()
+            updateSlider({Position = mouse})
+        end)
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+    
+    return sliderBtn, function() return value end
+end
+
+-- ===== CREATE TABS =====
+-- Main Tab
+local mainTabBtn = createTab("Main")
+local mainContent = createTabContent("Main")
+mainContent.Parent = innerFrame
+
+-- Farm Tab
+local farmTabBtn = createTab("Farm")
+local farmContent = createTabContent("Farm")
+farmContent.Parent = innerFrame
+
+-- ESP Tab
+local espTabBtn = createTab("ESP")
+local espContent = createTabContent("ESP")
+espContent.Parent = innerFrame
+
+-- Settings Tab
+local settingsTabBtn = createTab("Settings")
+local settingsContent = createTabContent("Settings")
+settingsContent.Parent = innerFrame
+
+-- ===== MAIN TAB CONTENT =====
+-- Sanity status
+local sanityLabel = Instance.new("TextLabel")
+sanityLabel.Parent = mainContent
+sanityLabel.Size = UDim2.new(0.9, 0, 0, 30)
+sanityLabel.BackgroundTransparency = 1
+sanityLabel.Text = "Sanity: 100%"
+sanityLabel.TextColor3 = Colors.Text
+sanityLabel.TextSize = 16
+sanityLabel.Font = Enum.Font.GothamMedium
+
+-- Restore sanity button
+createContentButton(mainContent, "Restore Sanity", function()
+    local player = game.Players.LocalPlayer
+    local sanity = player:FindFirstChild("Sanity") or player:FindFirstChild("sanity")
+    if sanity then
+        sanity.Value = 100
+    end
+end)
+
+-- Call patient button
+createContentButton(mainContent, "Call Patient", function()
+    for _, v in pairs(game:GetDescendants()) do
+        if v.Name == "Call" or v.Name == "Button" then
+            if v:IsA("TextButton") or v:IsA("ImageButton") then
+                v:FireServer()
+            end
+        end
+    end
+end)
+
+-- Auto revive toggle
+local reviveToggle, getReviveState = createToggle(mainContent, "Auto Revive", true, function(state)
+    if state then
+        game.Players.LocalPlayer.CharacterAdded:Connect(function(char)
+            wait(1)
+            for _, v in pairs(game:GetDescendants()) do
+                if v:IsA("TextButton") and v.Name:lower():find("revive") then
+                    v:FireServer()
+                    break
+                end
+            end
+        end)
+    end
+end)
+
+-- ===== FARM TAB CONTENT =====
+-- Auto farm button
+createContentButton(farmContent, "Start Auto Farm", function()
+    spawn(function()
+        while true do
+            wait(2)
+            for _, v in pairs(game:GetDescendants()) do
+                if v:IsA("Model") and v.Name:find("Patient") then
+                    local humanoid = v:FindFirstChild("Humanoid")
+                    if humanoid and humanoid.Health > 0 then
+                        for _, tool in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do
+                            if tool:IsA("Tool") and tool.Name:find("Heal") then
+                                game.Players.LocalPlayer.Character:FindFirstChild("Humanoid"):EquipTool(tool)
+                                wait(0.5)
+                                tool:Activate()
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+end)
+
+-- Walk speed slider
+createSlider(farmContent, "Walk Speed", 16, 50, 16, function(value)
+    local char = game.Players.LocalPlayer.Character
+    if char then
+        local hum = char:FindFirstChild("Humanoid")
+        if hum then
+            hum.WalkSpeed = value
+        end
+    end
+end)
+
+-- Jump power slider
+createSlider(farmContent, "Jump Power", 50, 200, 50, function(value)
+    local char = game.Players.LocalPlayer.Character
+    if char then
+        local hum = char:FindFirstChild("Humanoid")
+        if hum then
+            hum.JumpPower = value
+        end
+    end
+end)
+
+-- ===== ESP TAB CONTENT =====
+local espEnabled = false
+local espObjects = {}
+
+createToggle(espContent, "Enable ESP", false, function(state)
+    espEnabled = state
+    if state then
+        spawn(function()
+            while espEnabled do
+                wait(0.5)
+                for _, obj in pairs(espObjects) do
+                    if obj and obj.Parent then obj:Destroy() end
+                end
+                espObjects = {}
+                
+                for _, v in pairs(game:GetDescendants()) do
+                    if v:IsA("Model") and (v.Name:find("NPC") or v.Name:find("Monster") or v.Name:find("Anomaly")) then
+                        local highlight = Instance.new("Highlight")
+                        highlight.Parent = v
+                        highlight.FillColor = Colors.Accent
+                        highlight.FillTransparency = 0.5
+                        highlight.OutlineColor = Colors.AccentLight
+                        highlight.OutlineTransparency = 0.3
+                        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                        table.insert(espObjects, highlight)
+                    end
+                end
+            end
+        end)
+    else
+        for _, obj in pairs(espObjects) do
+            if obj and obj.Parent then obj:Destroy() end
+        end
+        espObjects = {}
+    end
+end)
+
+-- Player ESP toggle
+createToggle(espContent, "Player ESP", false, function(state)
+    if state then
+        spawn(function()
+            while state do
+                wait(1)
+                for _, p in pairs(game.Players:GetPlayers()) do
+                    if p ~= game.Players.LocalPlayer and p.Character then
+                        local highlight = p.Character:FindFirstChild("PlayerESP")
+                        if not highlight then
+                            highlight = Instance.new("Highlight")
+                            highlight.Name = "PlayerESP"
+                            highlight.Parent = p.Character
+                            highlight.FillColor = Colors.Warning
+                            highlight.FillTransparency = 0.3
+                            highlight.OutlineColor = Colors.AccentLight
+                            highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                            table.insert(espObjects, highlight)
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- ===== SETTINGS TAB CONTENT =====
+-- Auto portal close toggle
+createToggle(settingsContent, "Auto Close Portal", true, function(state)
+    if state then
+        spawn(function()
+            while state do
+                wait(1)
+                for _, v in pairs(game:GetDescendants()) do
+                    if v.Name:find("Portal") and v:IsA("Model") then
+                        for _, child in pairs(v:GetChildren()) do
+                            if child:IsA("ProximityPrompt") or child:IsA("ClickDetector") then
+                                child:FireServer()
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- Teleport to items button
+createContentButton(settingsContent, "Teleport to Items", function()
+    local char = game.Players.LocalPlayer.Character
+    if not char then return end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    
+    for _, v in pairs(game:GetDescendants()) do
+        if v:IsA("BasePart") and (v.Name:find("Item") or v.Name:find("Key") or v.Name:find("Tool")) then
+            root.CFrame = v.CFrame + Vector3.new(0, 2, 0)
+            break
+        end
+    end
+end)
+
+-- Reload GUI button
+createContentButton(settingsContent, "Reload GUI", function()
+    screenGui:Destroy()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/DeltaExplo/Delta/main/AnimalHospital.lua"))()
+end, Colors.Warning)
+
+-- ===== Tab Switching =====
+local function switchTab(tabName)
+    for name, content in pairs(tabContents) do
+        content.Visible = (name == tabName)
+    end
+    for _, btn in pairs(tabs) do
+        local isActive = btn.Name:find(tabName)
+        btn.BackgroundColor3 = isActive and Colors.Accent or Colors.Background
+        btn.BackgroundTransparency = isActive and 0.3 or 0.5
+        btn.TextColor3 = isActive and Colors.Text or Colors.TextDark
+    end
+end
+
+-- Store tab contents
+tabContents["Main"] = mainContent
+tabContents["Farm"] = farmContent
+tabContents["ESP"] = espContent
+tabContents["Settings"] = settingsContent
+
+-- Tab click handlers
+mainTabBtn.MouseButton1Click:Connect(function() switchTab("Main") e
